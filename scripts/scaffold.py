@@ -1193,7 +1193,6 @@ def documentation_template_values(config: dict[str, Any]) -> dict[str, str]:
                     f"{quoted_checkout_name}",
                     f"cd {quoted_checkout_name}",
                     f"git checkout <revision-aprobada-{name}>",
-                    "git rev-parse HEAD",
                     "cd ..",
                 ]
             )

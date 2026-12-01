@@ -1495,13 +1495,14 @@ def documentation_template_values(config: dict[str, Any]) -> dict[str, str]:
     checkout_directories = [
         "    ├── backup/                         # Backups locales opcionales",
         f"    {{connector}}── {config['APP_SLUG']}/"
-        "                  # Clone Git principal y configuracion protegida",
+        "               # Clone Git principal y configuracion protegida",
     ]
     for service_name, build_context in checkout_paths:
         checkout_name = Path(build_context).name or service_name
         checkout_directories.append(
             f"    {{connector}}── {checkout_name}/"
-            "                  # Clone Git dependencia `{service_name}` y configuracion protegida"
+            "               # Clone Git dependencia "
+            f"`{service_name}` y configuracion protegida"
         )
     for index in range(1, len(checkout_directories)):
         connector = "└" if index == len(checkout_directories) - 1 else "├"

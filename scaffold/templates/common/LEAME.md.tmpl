@@ -104,10 +104,13 @@ cd /opt/containers_apps/{{APP_SLUG}}
 git clone {{REPOSITORY_URL}} {{APP_SLUG}}
 cd {{APP_SLUG}}
 git checkout <revision-aprobada>
-git rev-parse HEAD
 cd ..
 {{SERVICE_REPOSITORY_CLONES}}
 ```
+
+En un checkout existente, verificar primero que no haya cambios locales y
+cambiar a la revision entregada mediante el procedimiento Git de la institucion.
+Registrar el commit exacto con `git rev-parse HEAD`.
 
 ## Configurar los ajustes de produccion
 

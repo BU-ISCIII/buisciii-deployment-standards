@@ -106,14 +106,17 @@ Para un checkout nuevo:
 
 ```bash
 cd /opt/containers_apps/{{APP_SLUG}}
+
 {{SERVICE_REPOSITORY_CLONES}}
+
+# Aplicación principal
 git clone {{REPOSITORY_URL}} {{APP_SLUG}}
 cd {{APP_SLUG}}
 git checkout <revision-aprobada>
 ```
 
 > De aquí en adelante, todo se ejecuta desde la carpeta en la que estás
-> {{APP_SLUG}}
+> `{{APP_SLUG}}`
 
 En cada checkout existente (el principal y cada dependencia), ejecutar estos
 pasos desde la raiz de su repositorio. Usa la URL institucional correspondiente:

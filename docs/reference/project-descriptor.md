@@ -40,7 +40,7 @@ The parser does not currently enforce a top-level key whitelist. It passes scala
 | `APP_VERSION` | Yes | String | Version of the application, preferably in `major.minor.patch` format |
 | `APP_SLUG` | Yes | String | Deployment identifier used in paths and add-on service names |
 | `DESCRIPTION` | Yes | String | Initial application overview in `README.md` |
-| `REPOSITORY_URL` | No | String | Clone URL in generated documentation; defaults there to `<repository-url>` |
+| `REPOSITORY_URL` | No | String | Main application/deployment repository clone URL in generated documentation; defaults there to `<repository-url>` |
 | `DEFAULT_BRANCH` | No | String | Present in supplied examples, but currently stored only and not consumed by generation |
 | `PYTHON_VERSION` | Django root profile | String | Python version rendered into Django root artifacts |
 | `TIMEZONE` | Django root profile | String | Time zone rendered into Django root artifacts |

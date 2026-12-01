@@ -450,6 +450,7 @@ def normalized_services(config: dict[str, Any]) -> dict[str, dict[str, str]]:
         "PROJECT_MODULE",
         "API",
         "DATABASE",
+        "REPOSITORY_URL",
     }
     services: dict[str, dict[str, str]] = {}
     for raw_name, raw_service in raw.items():
@@ -480,6 +481,28 @@ def normalized_services(config: dict[str, Any]) -> dict[str, dict[str, str]]:
         for required in ("BUILD_CONTEXT", "INSTALL_CONF", "TEST_INSTALL_CONF"):
             if not service.get(required):
                 raise ValueError(f"SERVICES.{name}.{required} is required")
+        if "REPOSITORY_URL" in raw_service:
+            repository_url = raw_service["REPOSITORY_URL"]
+            if not isinstance(repository_url, str) or not repository_url.strip():
+                raise ValueError(
+                    f"SERVICES.{name}.REPOSITORY_URL must be a non-empty string"
+                )
+            if service["BUILD_CONTEXT"] in {".", "./"}:
+                raise ValueError(
+                    f"SERVICES.{name}.REPOSITORY_URL requires a BUILD_CONTEXT "
+                    "outside the main repository"
+                )
+            build_context_parts = Path(service["BUILD_CONTEXT"]).parts
+            if (
+                Path(service["BUILD_CONTEXT"]).is_absolute()
+                or len(build_context_parts) != 2
+                or build_context_parts[0] != ".."
+                or build_context_parts[1] in {".", ".."}
+            ):
+                raise ValueError(
+                    f"SERVICES.{name}.BUILD_CONTEXT must be a sibling path "
+                    "such as '../service-repository' when REPOSITORY_URL is set"
+                )
         if profile == "django":
             if not service.get("PROJECT_MODULE"):
                 raise ValueError(f"SERVICES.{name}.PROJECT_MODULE is required")
@@ -1145,6 +1168,8 @@ def documentation_template_values(config: dict[str, Any]) -> dict[str, str]:
     addons = normalized_addons(config)
     service_rows: list[str] = []
     persistence_rows: list[str] = []
+    checkout_paths: list[tuple[str, str]] = []
+    service_repository_clones: list[str] = []
     config_map_examples: list[str] = []
     config_copy_commands: list[str] = []
     protected_settings_paths: list[str] = []
@@ -1157,6 +1182,21 @@ def documentation_template_values(config: dict[str, Any]) -> dict[str, str]:
     primary_service = owned[0] if owned else next(iter(services))
 
     for name, service in services.items():
+        if "REPOSITORY_URL" in service:
+            checkout_paths.append((name, service["BUILD_CONTEXT"]))
+            checkout_name = Path(service["BUILD_CONTEXT"]).name
+            quoted_checkout_name = shlex.quote(checkout_name)
+            service_repository_clones.extend(
+                [
+                    f"# Repositorio del servicio {name}",
+                    f"git clone {shlex.quote(service['REPOSITORY_URL'])} "
+                    f"{quoted_checkout_name}",
+                    f"cd {quoted_checkout_name}",
+                    f"git checkout <revision-aprobada-{name}>",
+                    "git rev-parse HEAD",
+                    "cd ..",
+                ]
+            )
         service_rows.append(
             rendered_documentation_fragment(
                 "common",
@@ -1454,6 +1494,8 @@ def documentation_template_values(config: dict[str, Any]) -> dict[str, str]:
 
     return {
         "REPOSITORY_URL": str(config.get("REPOSITORY_URL", "<repository-url>")),
+        "CHECKOUT_DIRECTORIES_TREE": "\n".join(checkout_directories),
+        "SERVICE_REPOSITORY_CLONES": "\n".join(service_repository_clones),
         "SERVICE_INVENTORY_ROWS": "\n".join(service_rows),
         "PROFILE_DOCUMENTATION": "\n".join(profile_notes),
         "LOCAL_TEST_DOCUMENTATION": "\n\n".join(local_test_notes),

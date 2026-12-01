@@ -1194,7 +1194,7 @@ def documentation_template_values(config: dict[str, Any]) -> dict[str, str]:
                     f"  source {shlex.quote(protected_settings)}",
                     f'  : "${{HOST_LOG_PATH:?HOST_LOG_PATH is required for {name}}}"',
                     f'  : "${{DJANGO_SETTINGS_PATH:?DJANGO_SETTINGS_PATH is required for {name}}}"',
-                    '  sudo install -d -o "$PODMAN_USER" -g "$PODMAN_USER" \\',
+                    '  install -d -o "$PODMAN_USER" -g "$PODMAN_USER" \\',
                     '    "$HOST_LOG_PATH" "$(dirname "$DJANGO_SETTINGS_PATH")"',
                     ")",
                 ]
@@ -1255,7 +1255,7 @@ def documentation_template_values(config: dict[str, Any]) -> dict[str, str]:
             quoted_paths = " ".join(f'"${variable}"' for variable in addon_host_paths)
             host_path_preparation_commands.extend(
                 [
-                    '  sudo install -d -o "$PODMAN_USER" -g "$PODMAN_USER" \\',
+                    '  install -d -o "$PODMAN_USER" -g "$PODMAN_USER" \\',
                     f"    {quoted_paths}",
                     ")",
                 ]

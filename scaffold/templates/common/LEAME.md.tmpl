@@ -82,6 +82,8 @@ Persistencia declarada por el despliegue:
 
 ## Preparar checkout y backup
 
+> **IMPORTANTE: `sudo` SOLO EN ESTE APARTADO**
+
 Crear solo las ubicaciones necesarias para obtener el codigo y guardar backups.
 Sustituir `<usuario-podman>` por la cuenta que ejecutara siempre Podman y el
 instalador; normalmente es la cuenta de la sesion actual. Los binds y logs se
@@ -95,22 +97,52 @@ sudo chown -R <usuario-podman>:<usuario-podman> \
   /srv/containers/backup/{{APP_SLUG}}
 ```
 
+> De aquí en adelante, ejecuta todos los comandos como
+> `<usuario-podman>` y sin `sudo`.
+
 ## Actualizar codigo
 
 Para un checkout nuevo:
 
 ```bash
 cd /opt/containers_apps/{{APP_SLUG}}
+{{SERVICE_REPOSITORY_CLONES}}
 git clone {{REPOSITORY_URL}} {{APP_SLUG}}
 cd {{APP_SLUG}}
 git checkout <revision-aprobada>
-cd ..
-{{SERVICE_REPOSITORY_CLONES}}
 ```
 
-En un checkout existente, verificar primero que no haya cambios locales y
-cambiar a la revision entregada mediante el procedimiento Git de la institucion.
-Registrar el commit exacto con `git rev-parse HEAD`.
+> De aquí en adelante, todo se ejecuta desde la carpeta en la que estás
+> {{APP_SLUG}}
+
+En cada checkout existente (el principal y cada dependencia), ejecutar estos
+pasos desde la raiz de su repositorio. Usa la URL institucional correspondiente:
+`REPOSITORY_URL` para el checkout principal y `SERVICES.<nombre>.REPOSITORY_URL`
+para cada dependencia. Si `git status --short` muestra cambios, resolverlos
+antes de continuar.
+
+```bash
+git status --short
+git remote set-url origin "<URL-institucional-del-repositorio>"
+git fetch origin --tags
+```
+
+Si la revision aprobada es una etiqueta o un commit, seleccionar esa revision
+exacta; no ejecutar `git pull`:
+
+```bash
+git checkout "<revision-aprobada>"
+```
+
+Si la revision aprobada es la rama `main`, actualizarla solo mediante avance
+rapido, sin crear commits de merge locales:
+
+```bash
+git switch main
+git pull --ff-only origin main
+```
+
+Registrar el commit desplegado con `git rev-parse HEAD`.
 
 ## Configurar los ajustes de produccion
 

@@ -1492,6 +1492,24 @@ def documentation_template_values(config: dict[str, Any]) -> dict[str, str]:
             rendered_documentation_fragment("common", "", "no-addons.md", {})
         )
 
+    checkout_directories = [
+        "    ├── backup/                         # Backups locales opcionales",
+        f"    {{connector}}── {config['APP_SLUG']}/"
+        "                  # Clone principal: REPOSITORY_URL",
+    ]
+    for service_name, build_context in checkout_paths:
+        checkout_name = Path(build_context).name or service_name
+        checkout_directories.append(
+            f"    {{connector}}── {checkout_name}/"
+            f"                  # Servicio `{service_name}`; "
+            f"BUILD_CONTEXT `{build_context}`"
+        )
+    for index in range(1, len(checkout_directories)):
+        connector = "└" if index == len(checkout_directories) - 1 else "├"
+        checkout_directories[index] = checkout_directories[index].replace(
+            "{connector}", connector
+        )
+
     return {
         "REPOSITORY_URL": str(config.get("REPOSITORY_URL", "<repository-url>")),
         "CHECKOUT_DIRECTORIES_TREE": "\n".join(checkout_directories),

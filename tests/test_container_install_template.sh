@@ -88,6 +88,8 @@ if grep -Fq '[ "$mode" = production ] || return 0' "$template"; then
 fi
 require_text 'check_deployment_configuration "$mode" "$compose_env_file" "$compose_file"' "$template" \
     "common installer must cross-check deployment wiring"
+require_text 'deployment_compose -f "$compose_file" config --quiet' "$template" \
+    "Compose validation must be quiet by default"
 check_line="$(grep -n 'check_deployment_configuration "$mode"' "$template" | cut -d: -f1)"
 config_line="$(grep -n 'deployment_compose -f "$compose_file" config' "$template" | cut -d: -f1)"
 build_line="$(grep -n '^# 6\.' "$template" | cut -d: -f1)"

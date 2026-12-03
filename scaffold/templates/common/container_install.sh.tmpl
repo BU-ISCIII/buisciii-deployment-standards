@@ -328,7 +328,9 @@ prepare_compose_environment
 load_compose_environment_file "$compose_env_file"
 prepare_application_host_sources
 prepare_host_bind_source_permissions
-deployment_compose -f "$compose_file" config \
+# Validate quietly; errors are still reported. Run `compose config` by hand to
+# inspect the resolved model when debugging.
+deployment_compose -f "$compose_file" config --quiet \
     || die "Compose configuration validation failed: $compose_file"
 # Cross-check wiring between services before any image is built.
 service_profiles=()

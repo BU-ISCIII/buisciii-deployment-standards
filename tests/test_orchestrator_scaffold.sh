@@ -153,6 +153,8 @@ grep -Fq 'api_test_db:' "$test_compose"
 grep -Fq 'api_static:${API_INSTALL_PATH:?API_INSTALL_PATH is required}/static:ro,z' "$prod"
 grep -Fq 'api_documents:${API_INSTALL_PATH:?API_INSTALL_PATH is required}/documents:ro,z' "$prod"
 grep -Fq 'host.docker.internal:host-gateway' "$prod"
+sed -n '/BEGIN BU-ISCIII ADDON: keycloak/,/END BU-ISCIII ADDON: keycloak/p' "$prod" \
+    | grep -Fq 'host.docker.internal:host-gateway'
 grep -Fq 'REQUIRED runtime-rendered read-only configuration bind sources' "$prod"
 grep -Fq 'OPTIONAL APP MOUNTS belong in ADDONS.apache.MOUNTS' "$prod"
 grep -Fq '${APACHE_LOG_PATH:?APACHE_LOG_PATH is required}:/var/log/httpd:z' "$prod"

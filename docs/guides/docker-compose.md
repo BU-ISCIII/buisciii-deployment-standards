@@ -142,7 +142,7 @@ The generated model is intended for both Docker and Podman, but the tools are no
 
 The shared installer selects `docker compose` for Docker. For Podman it uses `podman-compose` when available, otherwise `podman compose`. Docker builds explicitly enable BuildKit for Django build-secret mounts.
 
-Generated Django production services add the `host.docker.internal:host-gateway` mapping for host-based dependencies. Rootless Podman can also require user-namespace-aware ownership handling for bind mounts; Docker follows its separate permission fallback. Docker is not required to run rootless.
+Generated Django and Keycloak production services add the `host.docker.internal:host-gateway` mapping for host-based dependencies. Rootless Podman can also require user-namespace-aware ownership handling for bind mounts; Docker follows its separate permission fallback. Docker is not required to run rootless.
 
 SELinux labeling and host permission behavior depend on the selected engine and host. The Compose templates include only the relabel options and mounts implemented by this standard.
 

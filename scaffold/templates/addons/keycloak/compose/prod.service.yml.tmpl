@@ -60,6 +60,10 @@
       # - ./keycloak/themes/pathocore:/opt/keycloak/themes/pathocore:ro,z
       # - ./keycloak/providers:/opt/keycloak/providers:ro,z
 {{ADDON_APPLICATION_MOUNTS}}
+    # Lets Keycloak reach host services, such as an SMTP relay, by the same
+    # hostname as the Django services with Docker and Podman.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       deployment_net:
         aliases:
